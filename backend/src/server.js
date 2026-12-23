@@ -173,5 +173,24 @@ app.use((error,req,res,next)=>{
   res.status(error.status||500).json({message:error.message||'Internal server error'})
 })
 
+const ensureInitialAdmin = async () => {
+  const email = process.env.ADMIN_EMAIL?.toLowerCase()
+  const password = process.env.ADMIN_PASSWORD
+  if (!email || !password) return
+  if (password.length < 8) {
+    console.error('ADMIN_PASSWORD must contain at least 8 characters')
+    return
+  }
+  const passwordHash = await bcrypt.hash(password, 12)
+  await prisma.adminUser.upsert({
+    where: { email },
+    update: { password: passwordHash },
+    create: { email, password: passwordHash, name: 'Administrator' },
+  })
+  console.log(`Initial administrator ready: ${email}`)
+}
+
 const port=process.env.PORT||5000
-app.listen(port,()=>console.log(`Portfolio API listening on port ${port}`))
+ensureInitialAdmin()
+  .catch(error => console.error('Unable to initialize administrator:', error.message))
+  .finally(() => app.listen(port,()=>console.log(`Portfolio API listening on port ${port}`)))
