@@ -1,0 +1,27 @@
+{
+  "name": "movie-1",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently -n api,web -c orange,blue \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix frontend run build",
+    "setup:admin": "npm --prefix backend run setup:admin",
+    "migrate": "npm --prefix backend run migrate"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karbarjoshua8-cmyk/Protfolio.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/karbarjoshua8-cmyk/Protfolio/issues"
+  },
+  "homepage": "https://github.com/karbarjoshua8-cmyk/Protfolio#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

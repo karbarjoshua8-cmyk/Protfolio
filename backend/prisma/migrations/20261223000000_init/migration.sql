@@ -1,0 +1,19 @@
+CREATE TYPE "ProjectStatus" AS ENUM ('COMPLETED', 'IN_PROGRESS', 'PLANNED');
+
+CREATE TABLE "AdminUser" ("id" TEXT NOT NULL,"email" TEXT NOT NULL,"password" TEXT NOT NULL,"name" TEXT NOT NULL DEFAULT 'Administrator',"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "AdminUser_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "AdminUser_email_key" ON "AdminUser"("email");
+
+CREATE TABLE "Profile" ("id" TEXT NOT NULL,"name" TEXT NOT NULL DEFAULT 'Joshua Karbar',"title" TEXT NOT NULL DEFAULT 'Web Developer & Digital Creator',"email" TEXT,"location" TEXT,"bio" TEXT NOT NULL DEFAULT 'I build modern, responsive and innovative web solutions.',"careerGoals" TEXT,"photoUrl" TEXT,"photoPublicId" TEXT,"cvUrl" TEXT,"cvPublicId" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Profile_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Project" ("id" TEXT NOT NULL,"title" TEXT NOT NULL,"description" TEXT NOT NULL,"category" TEXT NOT NOT NULL,"technologies" JSONB NOT NULL DEFAULT '[]',"liveUrl" TEXT,"githubUrl" TEXT,"status" "ProjectStatus" NOT NULL DEFAULT 'COMPLETED',"featured" BOOLEAN NOT NULL DEFAULT false,"published" BOOLEAN NOT NULL DEFAULT true,"imageUrl" TEXT,"imagePublicId" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Project_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "Project_published_featured_idx" ON "Project"("published","featured");
+CREATE INDEX "Project_category_idx" ON "Project"("category");
+CREATE TABLE "Skill" ("id" TEXT NOT NULL,"name" TEXT NOT NULL,"category" TEXT NOT NULL DEFAULT 'Technical',"proficiency" INTEGER NOT NULL DEFAULT 80,"displayOrder" INTEGER NOT NULL DEFAULT 0,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Skill_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Education" ("id" TEXT NOT NULL,"institution" TEXT NOT NULL,"qualification" TEXT NOT NULL,"startDate" TEXT NOT NULL,"endDate" TEXT,"description" TEXT,"displayOrder" INTEGER NOT NULL DEFAULT 0,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Education_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Experience" ("id" TEXT NOT NULL,"company" TEXT NOT NULL,"jobTitle" TEXT NOT NULL,"startDate" TEXT NOT NULL,"endDate" TEXT,"description" TEXT,"displayOrder" INTEGER NOT NULL DEFAULT 0,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Experience_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Service" ("id" TEXT NOT NULL,"title" TEXT NOT NULL,"description" TEXT NOT NULL,"icon" TEXT,"displayOrder" INTEGER NOT NULL DEFAULT 0,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Service_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "SocialLink" ("id" TEXT NOT NULL,"platform" TEXT NOT NULL,"url" TEXT NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "SocialLink_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "SocialLink_platform_key" ON "SocialLink"("platform");
+CREATE TABLE "ContactMessage" ("id" TEXT NOT NULL,"fullName" TEXT NOT NULL,"email" TEXT NOT NULL,"subject" TEXT NOT NULL,"message" TEXT NOT NULL,"isRead" BOOLEAN NOT NULL DEFAULT false,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "ContactMessage_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "ContactMessage_createdAt_idx" ON "ContactMessage"("createdAt");
+CREATE TABLE "SiteSetting" ("id" TEXT NOT NULL,"key" TEXT NOT NULL,"value" TEXT NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "SiteSetting_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "SiteSetting_key_key" ON "SiteSetting"("key");
