@@ -41,7 +41,10 @@ const publicProject = (project) => ({
   imageBytes:undefined,imageMime:undefined,
 })
 
-app.get('/api/health', (req,res) => res.json({ status: 'ok', service: 'portfolio-api', timestamp: new Date().toISOString() }))
+const healthResponse = (req,res) => res.json({ status: 'ok', service: 'portfolio-api', timestamp: new Date().toISOString() })
+app.get('/', healthResponse)
+app.get('/health', healthResponse)
+app.get('/api/health', healthResponse)
 
 app.post('/api/auth/login', async (req,res,next) => {
   try {
