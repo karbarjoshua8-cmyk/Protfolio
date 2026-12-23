@@ -8,6 +8,7 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
   withCredentials: true,
 })
+const apiAssetUrl = (url) => url?.startsWith('/api') ? `${api.defaults.baseURL}${url}` : url
 
 const fallbackProfile = {
   name: 'Joshua Karbar',
@@ -66,9 +67,9 @@ function Portfolio() {
       api.get('/api/services').catch(() => ({data:[]})),
       api.get('/api/socials').catch(() => ({data:[]})),
     ]).then(([p,s,pr,e,ed,se,so]) => {
-      setProfile({...fallbackProfile, ...p.data})
+      setProfile({...fallbackProfile, ...p.data, photoUrl:apiAssetUrl(p.data?.photoUrl), cvUrl:apiAssetUrl(p.data?.cvUrl)})
       setSkills(s.data || [])
-      setProjects(pr.data || [])
+      setProjects((pr.data || []).map(project => ({...project,imageUrl:apiAssetUrl(project.imageUrl)})))
       setExperience(e.data || [])
       setEducation(ed.data || [])
       setServices(se.data || [])
@@ -227,12 +228,12 @@ function AdminPanel() {
   const [cvFile,setCvFile]=useState(null)
   const [projectFile,setProjectFile]=useState(null)
 
-  const load=async()=>{const [s,p,pr,m]=await Promise.all([api.get('/api/admin/stats'),api.get('/api/profile'),api.get('/api/admin/projects'),api.get('/api/admin/messages').catch(()=>({data:[]}))]);setStats(s.data);setProfile(p.data||{});setProjects(pr.data||[]);setMessages(m.data||[])}
+  const load=async()=>{const [s,p,pr,m]=await Promise.all([api.get('/api/admin/stats'),api.get('/api/profile'),api.get('/api/admin/projects'),api.get('/api/admin/messages').catch(()=>({data:[]}))]);setStats(s.data);setProfile({...p.data,photoUrl:apiAssetUrl(p.data?.photoUrl),cvUrl:apiAssetUrl(p.data?.cvUrl)});setProjects((pr.data||[]).map(project=>({...project,imageUrl:apiAssetUrl(project.imageUrl)})));setMessages(m.data||[])}
   useEffect(()=>{load()},[])
   const saveProfile = async (e) => {e.preventDefault();await api.put('/api/admin/profile',profile);alert('Profile saved')}
-  const uploadPhoto = async () => {if(!photoFile)return;const fd=new FormData();fd.append('photo',photoFile);const r=await api.post('/api/admin/profile/photo',fd);setProfile({...profile,photoUrl:r.data.photoUrl});setPhotoFile(null)}
+  const uploadPhoto = async () => {if(!photoFile)return;const fd=new FormData();fd.append('photo',photoFile);const r=await api.post('/api/admin/profile/photo',fd);setProfile({...profile,photoUrl:apiAssetUrl(r.data.photoUrl)});setPhotoFile(null)}
   const removePhoto = async () => {await api.delete('/api/admin/profile/photo');setProfile({...profile,photoUrl:null})}
-  const uploadCv = async () => {if(!cvFile)return;const fd=new FormData();fd.append('cv',cvFile);const r=await api.post('/api/admin/profile/cv',fd);setProfile({...profile,cvUrl:r.data.cvUrl});setCvFile(null)}
+  const uploadCv = async () => {if(!cvFile)return;const fd=new FormData();fd.append('cv',cvFile);const r=await api.post('/api/admin/profile/cv',fd);setProfile({...profile,cvUrl:apiAssetUrl(r.data.cvUrl)});setCvFile(null)}
   const removeCv = async () => {await api.delete('/api/admin/profile/cv');setProfile({...profile,cvUrl:null})}
   const createProject = async (e) => {e.preventDefault();const fd=new FormData();Object.entries({...newProject,technologies:newProject.technologies.split(',').map(x=>x.trim()).filter(Boolean)}).forEach(([k,v])=>fd.append(k,typeof v==='boolean'?String(v):v));if(projectFile)fd.append('image',projectFile);await api.post('/api/admin/projects',fd);setNewProject({title:'',description:'',category:'Web App',technologies:'',liveUrl:'',githubUrl:'',status:'COMPLETED',published:true,featured:false});setProjectFile(null);load()}
   const deleteProject = async (id) => {if(confirm('Delete this project?')){await api.delete(`/api/admin/projects/${id}`);load()}}

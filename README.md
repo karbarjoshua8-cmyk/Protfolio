@@ -1,10 +1,10 @@
 # Joshua Karbar Portfolio
 
-Production-ready full-stack portfolio for Joshua Karbar. It uses React/Vite/Tailwind on the frontend, Express/Prisma on the backend, PostgreSQL, JWT cookies, and Cloudinary.
+Production-ready full-stack portfolio for Joshua Karbar. It uses React/Vite/Tailwind on the frontend, Express/Prisma on the backend, PostgreSQL, JWT cookies, and database-backed image/PDF storage.
 
 ## Local setup
 
-Prerequisites: Node.js 20+, PostgreSQL, and a Cloudinary account.
+Prerequisites: Node.js 20+ and PostgreSQL.
 
 ```powershell
 cd frontend
@@ -34,7 +34,7 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run setu
 2. In Render, select **New > Blueprint** and choose the repository.
 3. Render reads `render.yaml`.
 4. Create a Render PostgreSQL database and set `DATABASE_URL` to its internal or external connection URL.
-5. Set `JWT_SECRET`, `FRONTEND_URL`, Cloudinary credentials, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+5. Set `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 6. Deploy. Render runs `npm run build` and `npm run migrate`.
 7. Open the Render Shell and run `npm run setup:admin` once.
 8. Verify `https://YOUR-SERVICE.onrender.com/api/health`.
@@ -44,9 +44,6 @@ Render environment values:
 - `DATABASE_URL`: Render PostgreSQL connection URL
 - `JWT_SECRET`: long random value
 - `FRONTEND_URL`: exact Vercel origin, for example `https://your-project.vercel.app`
-- `CLOUDINARY_CLOUD_NAME`
-- `CLOUDINARY_API_KEY`
-- `CLOUDINARY_API_SECRET`
 - `NODE_ENV=production`
 
 ## Vercel frontend deployment

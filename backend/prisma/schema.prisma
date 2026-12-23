@@ -30,10 +30,10 @@ model Profile {
   location    String?
   bio         String   @default("I build modern, responsive and innovative web solutions.")
   careerGoals String?
-  photoUrl    String?
-  photoPublicId String?
-  cvUrl       String?
-  cvPublicId  String?
+  photoBytes  Bytes?
+  photoMime   String?
+  cvBytes     Bytes?
+  cvMime      String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -49,8 +49,8 @@ model Project {
   status      ProjectStatus @default(COMPLETED)
   featured    Boolean       @default(false)
   published   Boolean       @default(true)
-  imageUrl    String?
-  imagePublicId String?
+  imageBytes  Bytes?
+  imageMime   String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
