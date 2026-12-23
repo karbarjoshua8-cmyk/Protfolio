@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom'
-import { ArrowRight, Download, Mail, Moon, Sun, Menu, X, ExternalLink, Code2, MapPin, Send } from 'lucide-react'
+import { ArrowRight, Download, Mail, Moon, Sun, Menu, X, ExternalLink, Code2, MapPin, Send, Eye, EyeOff } from 'lucide-react'
 import axios from 'axios'
 import './App.css'
 
@@ -199,6 +199,7 @@ function Admin() {
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
   useEffect(() => { api.get('/api/auth/me').then(r => setUser(r.data)).catch(() => {}) }, [])
@@ -211,7 +212,7 @@ function Admin() {
   const logout = async () => { await api.post('/api/auth/logout'); setUser(null); navigate('/admin') }
   if (!user) return <div className="login-page"><form className="login-card" onSubmit={login}><Link to="/" className="brand"><span>JK</span></Link><h1>Admin login</h1><p>Manage your portfolio</p>
     {error && <div className="error">{error}</div>}<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="Email"/>
-    <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="Password"/><button className="primary" type="submit">Login</button></form></div>
+    <div className="password-field"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required placeholder="Password"/><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div><button className="primary" type="submit">Login</button></form></div>
 
   return <div className="admin"><aside><Link to="/" className="brand"><span>JK</span><b>Portfolio Admin</b></Link>
     <nav><b>Overview</b><a href="#profile">Profile</a><a href="#projects-admin">Projects</a><a href="#skills-admin">Skills</a><a href="#messages-admin">Messages</a></nav><button onClick={logout}>Logout</button></aside>
