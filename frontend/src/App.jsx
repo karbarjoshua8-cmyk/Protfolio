@@ -30,6 +30,7 @@ function Nav({ profile, theme, setTheme }) {
       <nav className={open ? 'navlinks open' : 'navlinks'}>
         {links.map(item => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setOpen(false)}>{item}</a>)}
         <a className="cv-button" href={profile.cvUrl || '#contact'} download={Boolean(profile.cvUrl)}><Download size={16}/>CV</a>
+        <Link className="cv-button" to="/admin" onClick={() => setOpen(false)}>Login</Link>
       </nav>
       <button className="icon-button theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme">
         {theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}
