@@ -47,8 +47,13 @@ app.get('/health', healthResponse)
 app.get('/api/health', healthResponse)
 
 app.get('/api/auth/setup-status', async (req,res) => {
-  const adminCount = await prisma.adminUser.count()
-  res.json({ setupRequired: adminCount === 0, adminConfigured: adminCount > 0 })
+  try {
+    const adminCount = await prisma.adminUser.count()
+    res.json({ setupRequired: adminCount === 0, adminConfigured: adminCount > 0 })
+  } catch(error) {
+    console.error('Unable to check administrator setup:', error.message)
+    res.status(500).json({ setupRequired: false, adminConfigured: false, message:'Database setup check failed' })
+  }
 })
 
 app.post('/api/auth/setup', async (req,res,next) => {
