@@ -15,6 +15,7 @@ const api = axios.create({
       : 'http://localhost:5000'
   ),
   withCredentials: true,
+  timeout: 60000,
 })
 const apiAssetUrl = (url) => url?.startsWith('/api') ? `${api.defaults.baseURL}${url}` : url
 
@@ -223,6 +224,14 @@ function Admin() {
     e.preventDefault(); setError('')
     try { await api.post('/api/auth/login',{email,password}); const r=await api.get('/api/auth/me'); setUser(r.data) }
     catch (err) {
+      if (err.code === 'ECONNABORTED' || err.code === 'ERR_NETWORK') {
+        try {
+          await api.post('/api/auth/login',{email,password},{timeout:90000})
+          const r=await api.get('/api/auth/me',{timeout:30000})
+          setUser(r.data)
+          return
+        } catch {}
+      }
       if (err.response?.data?.message) setError(err.response.data.message)
       else if (err.code === 'ERR_NETWORK') setError('Cannot reach the API. Check VITE_API_URL and Render deployment.')
       else setError('Login failed')
