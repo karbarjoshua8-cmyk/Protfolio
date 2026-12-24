@@ -46,11 +46,26 @@ app.get('/', healthResponse)
 app.get('/health', healthResponse)
 app.get('/api/health', healthResponse)
 
-app.get('/api/auth/setup-status', (req,res) => res.json({
-  adminConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD),
-  emailConfigured: Boolean(process.env.ADMIN_EMAIL),
-  passwordValidLength: Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 8),
-}))
+app.get('/api/auth/setup-status', async (req,res) => {
+  const adminCount = await prisma.adminUser.count()
+  res.json({ setupRequired: adminCount === 0, adminConfigured: adminCount > 0 })
+})
+
+app.post('/api/auth/setup', async (req,res,next) => {
+  try {
+    const { email, password } = z.object({
+      email: z.string().email(),
+      password: z.string().min(8).max(128),
+    }).parse(req.body)
+    if (await prisma.adminUser.count() > 0) return res.status(403).json({ message:'Administrator setup is already complete' })
+    const admin = await prisma.adminUser.create({
+      data: { email: email.toLowerCase(), password: await bcrypt.hash(password, 12), name:'Administrator' },
+    })
+    const token = jwt.sign({ sub:admin.id, email:admin.email }, process.env.JWT_SECRET, { expiresIn:'8h' })
+    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:process.env.NODE_ENV==='production'?'none':'lax', maxAge:8*60*60*1000 })
+    res.status(201).json({ id:admin.id,email:admin.email,name:admin.name })
+  } catch(error) { next(error) }
+})
 
 app.post('/api/auth/login', async (req,res,next) => {
   try {
@@ -81,27 +96,6 @@ app.post('/api/admin/change-password', authRequired, async (req,res,next) => {
     res.json({ message:'Password changed successfully' })
   } catch(error) { next(error) }
 })
-app.post('/api/auth/reset-password', async (req,res,next) => {
-  try {
-    const { email, resetToken, newPassword } = z.object({
-      email: z.string().email(),
-      resetToken: z.string().min(16),
-      newPassword: z.string().min(8).max(128),
-    }).parse(req.body)
-    if (!process.env.ADMIN_RESET_TOKEN) return res.status(503).json({ message:'Password reset is not configured' })
-    if (resetToken !== process.env.ADMIN_RESET_TOKEN) return res.status(401).json({ message:'Invalid reset token' })
-    const normalizedEmail = email.toLowerCase()
-    if (normalizedEmail !== process.env.ADMIN_EMAIL?.toLowerCase()) return res.status(401).json({ message:'Invalid reset account' })
-    const password = await bcrypt.hash(newPassword, 12)
-    await prisma.adminUser.upsert({
-      where: { email: normalizedEmail },
-      update: { password },
-      create: { email: normalizedEmail, password, name: 'Administrator' },
-    })
-    res.json({ message:'Password reset successfully' })
-  } catch(error) { next(error) }
-})
-
 app.get('/api/profile', async (req,res) => res.json(publicProfile(await prisma.profile.findFirst())))
 app.get('/api/profile/photo', async (req,res) => {
   const profile=await prisma.profile.findFirst()
@@ -216,24 +210,5 @@ app.use((error,req,res,next)=>{
   res.status(error.status||500).json({message:error.message||'Internal server error'})
 })
 
-const ensureInitialAdmin = async () => {
-  const email = process.env.ADMIN_EMAIL?.toLowerCase()
-  const password = process.env.ADMIN_PASSWORD
-  if (!email || !password) return
-  if (password.length < 8) {
-    console.error('ADMIN_PASSWORD must contain at least 8 characters')
-    return
-  }
-  const passwordHash = await bcrypt.hash(password, 12)
-  await prisma.adminUser.upsert({
-    where: { email },
-    update: {},
-    create: { email, password: passwordHash, name: 'Administrator' },
-  })
-  console.log(`Initial administrator ready: ${email}`)
-}
-
 const port=process.env.PORT||5000
-ensureInitialAdmin()
-  .catch(error => console.error('Unable to initialize administrator:', error.message))
-  .finally(() => app.listen(port,()=>console.log(`Portfolio API listening on port ${port}`)))
+app.listen(port,()=>console.log(`Portfolio API listening on port ${port}`))
