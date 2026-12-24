@@ -237,7 +237,7 @@ function Admin() {
       setError(error.response?.data?.message || 'Unable to create administrator')
     }
   }
-  if (!user) return <div className="login-page">{!setupLoaded ? <div className="login-card"><p>Loading...</p></div> : setupRequired ? <form className="login-card" onSubmit={setupAdmin}><Link to="/" className="brand"><span>JK</span></Link><h1>Create administrator</h1><p>First-time setup — choose a secure account</p>
+  if (!user) return <div className="login-page">{!setupLoaded ? <div className="login-card"><p>Checking administrator setup...</p></div> : setupRequired ? <form className="login-card" onSubmit={setupAdmin}><Link to="/" className="brand"><span>JK</span></Link><h1>Create administrator</h1><p>First-time setup — enter an email and password</p>
     {error && <div className="error">{error}</div>}<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="Administrator email"/>
     <div className="password-field"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength="8" placeholder="New password"/><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div><button className="primary" type="submit">Create Admin Account</button></form> : <form className="login-card" onSubmit={login}><Link to="/" className="brand"><span>JK</span></Link><h1>Admin login</h1><p>Manage your portfolio</p>
     {error && <div className="error">{error}</div>}<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="Email"/>
