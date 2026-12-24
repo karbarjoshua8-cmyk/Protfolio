@@ -46,6 +46,12 @@ app.get('/', healthResponse)
 app.get('/health', healthResponse)
 app.get('/api/health', healthResponse)
 
+app.get('/api/auth/setup-status', (req,res) => res.json({
+  adminConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD),
+  emailConfigured: Boolean(process.env.ADMIN_EMAIL),
+  passwordValidLength: Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 8),
+}))
+
 app.post('/api/auth/login', async (req,res,next) => {
   try {
     const { email, password } = z.object({ email:z.string().email(), password:z.string().min(8) }).parse(req.body)

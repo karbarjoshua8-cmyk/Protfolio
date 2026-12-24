@@ -207,7 +207,11 @@ function Admin() {
   const login = async (e) => {
     e.preventDefault(); setError('')
     try { await api.post('/api/auth/login',{email,password}); const r=await api.get('/api/auth/me'); setUser(r.data) }
-    catch (err) { setError(err.response?.data?.message || 'Login failed') }
+    catch (err) {
+      if (err.response?.data?.message) setError(err.response.data.message)
+      else if (err.code === 'ERR_NETWORK') setError('Cannot reach the API. Check VITE_API_URL and Render deployment.')
+      else setError('Login failed')
+    }
   }
   const logout = async () => { await api.post('/api/auth/logout'); setUser(null); navigate('/admin') }
   if (!user) return <div className="login-page"><form className="login-card" onSubmit={login}><Link to="/" className="brand"><span>JK</span></Link><h1>Admin login</h1><p>Manage your portfolio</p>
