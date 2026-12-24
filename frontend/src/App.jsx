@@ -4,8 +4,14 @@ import { ArrowRight, Download, Mail, Moon, Sun, Menu, X, ExternalLink, Code2, Ma
 import axios from 'axios'
 import './App.css'
 
+const productionApiUrl = 'https://protfolio-qbjk.onrender.com'
+const configuredApiUrl = import.meta.env.VITE_API_URL
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
+  baseURL: configuredApiUrl || (
+    typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+      ? productionApiUrl
+      : 'http://localhost:5000'
+  ),
   withCredentials: true,
 })
 const apiAssetUrl = (url) => url?.startsWith('/api') ? `${api.defaults.baseURL}${url}` : url
