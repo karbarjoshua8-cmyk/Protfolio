@@ -52,7 +52,12 @@ app.get('/api/auth/setup-status', async (req,res) => {
     res.json({ setupRequired: adminCount === 0, adminConfigured: adminCount > 0 })
   } catch(error) {
     console.error('Unable to check administrator setup:', error.message)
-    res.status(500).json({ setupRequired: false, adminConfigured: false, message:'Database setup check failed' })
+    res.status(500).json({
+      setupRequired: false,
+      adminConfigured: false,
+      message:'Database setup check failed',
+      databaseError: error.code || error.name || 'UNKNOWN_DATABASE_ERROR',
+    })
   }
 })
 
