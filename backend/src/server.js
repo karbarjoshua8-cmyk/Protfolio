@@ -67,6 +67,20 @@ app.get('/api/auth/me', authRequired, async (req,res) => {
   const admin = await prisma.adminUser.findUnique({ where:{ id:req.admin.sub }, select:{ id:true,email:true,name:true } })
   res.json(admin)
 })
+app.post('/api/admin/change-password', authRequired, async (req,res,next) => {
+  try {
+    const { currentPassword, newPassword } = z.object({
+      currentPassword: z.string().min(8),
+      newPassword: z.string().min(8).max(128),
+    }).parse(req.body)
+    if (currentPassword === newPassword) return res.status(400).json({ message:'New password must be different from the current password' })
+    const admin = await prisma.adminUser.findUnique({ where:{ id:req.admin.sub } })
+    if (!admin || !(await bcrypt.compare(currentPassword, admin.password))) return res.status(401).json({ message:'Current password is incorrect' })
+    const password = await bcrypt.hash(newPassword, 12)
+    await prisma.adminUser.update({ where:{ id:admin.id }, data:{ password } })
+    res.json({ message:'Password changed successfully' })
+  } catch(error) { next(error) }
+})
 
 app.get('/api/profile', async (req,res) => res.json(publicProfile(await prisma.profile.findFirst())))
 app.get('/api/profile/photo', async (req,res) => {
@@ -193,7 +207,7 @@ const ensureInitialAdmin = async () => {
   const passwordHash = await bcrypt.hash(password, 12)
   await prisma.adminUser.upsert({
     where: { email },
-    update: { password: passwordHash },
+    update: {},
     create: { email, password: passwordHash, name: 'Administrator' },
   })
   console.log(`Initial administrator ready: ${email}`)
