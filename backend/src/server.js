@@ -81,6 +81,26 @@ app.post('/api/admin/change-password', authRequired, async (req,res,next) => {
     res.json({ message:'Password changed successfully' })
   } catch(error) { next(error) }
 })
+app.post('/api/auth/reset-password', async (req,res,next) => {
+  try {
+    const { email, resetToken, newPassword } = z.object({
+      email: z.string().email(),
+      resetToken: z.string().min(16),
+      newPassword: z.string().min(8).max(128),
+    }).parse(req.body)
+    if (!process.env.ADMIN_RESET_TOKEN) return res.status(503).json({ message:'Password reset is not configured' })
+    if (resetToken !== process.env.ADMIN_RESET_TOKEN) return res.status(401).json({ message:'Invalid reset token' })
+    const normalizedEmail = email.toLowerCase()
+    if (normalizedEmail !== process.env.ADMIN_EMAIL?.toLowerCase()) return res.status(401).json({ message:'Invalid reset account' })
+    const password = await bcrypt.hash(newPassword, 12)
+    await prisma.adminUser.upsert({
+      where: { email: normalizedEmail },
+      update: { password },
+      create: { email: normalizedEmail, password, name: 'Administrator' },
+    })
+    res.json({ message:'Password reset successfully' })
+  } catch(error) { next(error) }
+})
 
 app.get('/api/profile', async (req,res) => res.json(publicProfile(await prisma.profile.findFirst())))
 app.get('/api/profile/photo', async (req,res) => {
