@@ -5,7 +5,9 @@ import axios from 'axios'
 import './App.css'
 
 const productionApiUrl = 'https://protfolio-qbjk.onrender.com'
-const configuredApiUrl = import.meta.env.VITE_API_URL
+const configuredApiUrl = import.meta.env.VITE_API_URL && !import.meta.env.VITE_API_URL.includes('localhost')
+  ? import.meta.env.VITE_API_URL
+  : productionApiUrl
 const api = axios.create({
   baseURL: configuredApiUrl || (
     typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
