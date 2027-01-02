@@ -1,4 +1,4 @@
-:root{--bg:#07111f;--panel:#111c2e;--text:#f8fafc;--muted:#b4bfd0;--line:#26354a;--accent:#38bdf8}
+:root{--bg:#C2410C;--panel:#9A3412;--text:#fff;--muted:#ffedd5;--line:#ea580c;--accent:#22C55E}
 .light{--bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#64748b;--line:#d8e0ea}
 .site{background:var(--bg);color:var(--text);overflow:hidden}.nav{height:76px;display:flex;align-items:center;gap:30px;padding:0 max(5vw,24px);position:fixed;z-index:20;top:0;width:100%;background:linear-gradient(90deg,#0b1728,#101d31 70%,#0b1728);border-bottom:1px solid #26354a;backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}.brand span{display:grid;place-items:center;width:42px;height:42px;background:var(--accent);color:#07111f;font-weight:900;border-radius:4px}.brand b{font-size:14px}.navlinks{margin-left:auto;display:flex;align-items:center;gap:16px}.navlinks a{color:#d7e2f0;text-decoration:none;font-size:14px}.navlinks a:hover{color:var(--accent)}.cv-button{border:1px solid var(--accent)!important;color:var(--accent)!important;padding:10px 14px!important}.icon-button{border:0;background:none;color:#eaf3ff;display:grid;place-items:center}.theme{width:38px;height:38px;border:1px solid var(--line)}.menu{display:none}
@@ -83,3 +83,25 @@ main{padding-top:76px}.hero-section{min-height:680px;display:grid;grid-template-
   .contact-grid form .primary{width:100%;min-height:48px}
   footer{padding:28px 16px}
 }
+
+.site .nav{background:#fff;border-bottom:1px solid #e2e8f0}
+.site .nav .brand,.site .navlinks a,.site .icon-button{color:#172033}
+.site .navlinks a:hover{color:#2563eb}
+.site .cv-button{background:#2563eb;color:#fff!important;border-color:#2563eb!important}
+.site .navlinks.open{background:#fff}
+.site .primary,.site .filters button{background:#2563eb;color:#fff;border-color:#2563eb}
+.site footer{background:#fff;border-top:1px solid #e2e8f0;color:#172033}
+.site footer .brand{color:#172033}
+.site footer p,.site footer>a{color:#475569}
+.admin aside{background:#C2410C;border-color:#9A3412}
+.admin aside nav a,.admin aside nav button{color:#fff}
+.admin aside nav button{display:block;width:100%;padding:11px 10px;border:0;border-radius:4px;background:transparent;text-align:left;font:inherit;cursor:pointer}
+.admin aside nav a:hover,.admin aside nav button:hover,.admin aside nav button.active{background:rgba(255,255,255,.18);color:#fff}
+.admin aside>button{background:#2563eb;border-color:#2563eb}
+.admin-main button:not(.danger){background:#2563eb;border-color:#1d4ed8;color:#fff}
+.admin-main form:not(.media-upload),.admin-main form.media-upload,.site .contact-grid form{padding:16px;border-radius:6px;background:#22C55E;color:#052e16}
+.admin-main form input:not([type=checkbox]):not([type=file]),.admin-main form select,.admin-main form textarea,.site .contact-grid input,.site .contact-grid textarea{background:#fff;border-color:#86efac;color:#172033}
+.admin-main form label,.admin-main .manager-checkbox{color:#052e16}
+.admin-menu-toggle{background:#fff!important;border-bottom-color:#e2e8f0!important;color:#172033!important}
+.admin-menu-toggle[aria-expanded="true"]{color:#fff!important}
+@media(max-width:900px){.admin aside{background:#C2410C}}

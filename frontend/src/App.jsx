@@ -249,6 +249,7 @@ function Empty({text}) { return <div className="empty">{text}</div> }
 function Admin() {
   const [user, setUser] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('overview')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -260,6 +261,18 @@ function Admin() {
   const [error, setError] = useState('')
   const [setupError,setSetupError]=useState('')
   const navigate = useNavigate()
+  const adminSections = [
+    ['Overview','overview'],['Profile','profile'],['Projects','projects'],
+    ['Skills','skills'],['Education','education'],['Experience','experience'],
+    ['Services','services'],['Socials','socials'],['Messages','messages'],
+    ['Media','media'],['Resume','resume'],['Website settings','settings'],
+    ['Security','security'],
+  ]
+  const selectSection = (section) => {
+    setActiveSection(section)
+    setSidebarOpen(false)
+    window.scrollTo(0, 0)
+  }
   useEffect(() => {
     api.get('/api/auth/me').then(r => setUser(r.data)).catch(() => {})
     api.get('/api/auth/setup-status')
@@ -363,8 +376,8 @@ function Admin() {
     </button>
     {sidebarOpen&&<button className="admin-sidebar-backdrop" type="button" aria-label="Close admin menu" onClick={()=>setSidebarOpen(false)}/>}
     <aside id="admin-sidebar" className={sidebarOpen?'admin-sidebar open':'admin-sidebar'}><Link to="/" className="brand" onClick={()=>setSidebarOpen(false)}><span>JK</span><b>Portfolio Admin</b></Link>
-      <nav><b>Manage</b><a href="#overview" onClick={()=>setSidebarOpen(false)}>Overview</a><a href="#profile" onClick={()=>setSidebarOpen(false)}>Profile</a><a href="#projects-admin" onClick={()=>setSidebarOpen(false)}>Projects</a><a href="#skills" onClick={()=>setSidebarOpen(false)}>Skills</a><a href="#education" onClick={()=>setSidebarOpen(false)}>Education</a><a href="#experience" onClick={()=>setSidebarOpen(false)}>Experience</a><a href="#services" onClick={()=>setSidebarOpen(false)}>Services</a><a href="#socials" onClick={()=>setSidebarOpen(false)}>Socials</a><a href="#messages-admin" onClick={()=>setSidebarOpen(false)}>Messages</a><a href="#media" onClick={()=>setSidebarOpen(false)}>Media</a><a href="#resume" onClick={()=>setSidebarOpen(false)}>Resume</a><a href="#settings" onClick={()=>setSidebarOpen(false)}>Website settings</a><a href="#security-settings" onClick={()=>setSidebarOpen(false)}>Security</a></nav><button onClick={logout}>Logout</button></aside>
-    <AdminPanel user={user} onAccountUpdated={setUser}/>
+      <nav><b>Manage</b>{adminSections.map(([label,section])=><button type="button" key={section} className={activeSection===section?'active':''} aria-current={activeSection===section?'page':undefined} onClick={()=>selectSection(section)}>{label}</button>)}</nav><button onClick={logout}>Logout</button></aside>
+    <AdminPanel user={user} onAccountUpdated={setUser} activeSection={activeSection}/>
   </div>
 }
 
@@ -632,7 +645,7 @@ function WebsiteSettings() {
   </section>
 }
 
-function AdminPanel({user,onAccountUpdated}) {
+function AdminPanel({user,onAccountUpdated,activeSection}) {
   const [stats,setStats]=useState({})
   const [profile,setProfile]=useState({})
   const [projects,setProjects]=useState([])
@@ -774,15 +787,21 @@ function AdminPanel({user,onAccountUpdated}) {
   const visibleProjects=projects
     .filter(project=>(projectVisibility==='all'||(projectVisibility==='published'?project.published:!project.published))&&`${project.title} ${project.description} ${project.category}`.toLowerCase().includes(projectSearch.toLowerCase()))
     .sort((a,b)=>projectSort==='title'?a.title.localeCompare(b.title):projectSort==='created'?new Date(b.createdAt)-new Date(a.createdAt):new Date(b.updatedAt)-new Date(a.updatedAt))
+  const sectionTitles={
+    overview:'Dashboard Overview',profile:'Profile Management',projects:'Projects Management',
+    skills:'Skills Management',education:'Education Management',experience:'Experience Management',
+    services:'Services Management',socials:'Social Media Management',messages:'Contact Messages',
+    media:'Media Library',resume:'Resume / CV Management',settings:'Website Settings',security:'Security Settings',
+  }
   return <main className="admin-main">
-    <div id="overview" className="admin-head"><div><p>CONTROL CENTER</p><h1>Dashboard Overview</h1></div><Link to="/">View website ↗</Link></div>
+    <div className="admin-head"><div><p>CONTROL CENTER</p><h1>{sectionTitles[activeSection]}</h1></div><Link to="/">View website ↗</Link></div>
     {adminError&&<div className="error">{adminError}</div>}
-    <div className="stat-grid">{[['Total projects',stats.projects],['Published',stats.publishedProjects],['Drafts',stats.draftProjects],['Skills',stats.skills],['Messages',stats.messages],['Unread messages',stats.unreadMessages]].map(([l,v])=><div key={l}><span>{l}</span><strong>{v||0}</strong></div>)}</div>
-    <section id="profile" className="admin-section"><h2>Profile Management</h2><div className="profile-admin">
+    {activeSection==='overview'&&<div className="stat-grid">{[['Total projects',stats.projects],['Published',stats.publishedProjects],['Drafts',stats.draftProjects],['Skills',stats.skills],['Messages',stats.messages],['Unread messages',stats.unreadMessages]].map(([l,v])=><div key={l}><span>{l}</span><strong>{v||0}</strong></div>)}</div>}
+    {activeSection==='profile'&&<section className="admin-section"><h2>Profile Management</h2><div className="profile-admin">
       <div className="photo-admin">{profile.photoUrl?<img src={profile.photoUrl} alt="Profile"/>:<ImagePlaceholder/>}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>setPhotoFile(e.target.files[0])}/><div><button type="button" onClick={uploadPhoto}>Upload / Replace</button><button type="button" className="danger" onClick={removePhoto}>Remove</button></div></div>
       <form onSubmit={saveProfile}>{['name','title','email','phone','location','careerGoals','experienceSummary','bio'].map(f=>f==='bio'||f==='careerGoals'||f==='experienceSummary'?<textarea key={f} value={profile[f]||''} onChange={e=>setProfile({...profile,[f]:e.target.value})} placeholder={f}/>:<input key={f} type={f==='email'?'email':'text'} value={profile[f]||''} onChange={e=>setProfile({...profile,[f]:e.target.value})} placeholder={f}/>)}<button className="primary">Save Profile</button></form>
-    </div><div className="cv-admin"><h3>CV / Resume</h3><input type="file" accept="application/pdf" onChange={e=>setCvFile(e.target.files[0])}/><button onClick={uploadCv}>Upload PDF</button>{profile.cvUrl&&<button className="danger" onClick={removeCv}>Remove CV</button>}</div></section>
-    <section id="projects-admin" className="admin-section"><h2>Projects Management</h2><form id="project-editor" className="project-form" onSubmit={createProject}>
+    </div><div className="cv-admin"><h3>CV / Resume</h3><input type="file" accept="application/pdf" onChange={e=>setCvFile(e.target.files[0])}/><button onClick={uploadCv}>Upload PDF</button>{profile.cvUrl&&<button className="danger" onClick={removeCv}>Remove CV</button>}</div></section>}
+    {activeSection==='projects'&&<><section className="admin-section"><h2>Projects Management</h2><form id="project-editor" className="project-form" onSubmit={createProject}>
       <input required maxLength="160" value={newProject.title} onChange={e=>setNewProject({...newProject,title:e.target.value,slug:newProject.slug||slugify(e.target.value)})} placeholder="Project title"/>
       <input value={newProject.slug||''} onChange={e=>setNewProject({...newProject,slug:slugify(e.target.value)})} placeholder="Project slug"/>
       <input required maxLength="1000" value={newProject.description} onChange={e=>setNewProject({...newProject,description:e.target.value})} placeholder="Short description"/>
@@ -803,16 +822,16 @@ function AdminPanel({user,onAccountUpdated}) {
     </form>
     <div className="message-filters"><input value={projectSearch} onChange={e=>setProjectSearch(e.target.value)} placeholder="Search projects..."/><select value={projectVisibility} onChange={e=>setProjectVisibility(e.target.value)}><option value="all">All projects</option><option value="published">Published</option><option value="draft">Drafts</option></select><select value={projectSort} onChange={e=>setProjectSort(e.target.value)}><option value="updated">Recently updated</option><option value="created">Recently added</option><option value="title">Title</option></select></div>
     <div className="project-table">{visibleProjects.map(p=><div key={p.id}><span>{p.imageUrl?<img src={p.imageUrl} alt=""/>:<Code2/>}</span><b>{p.title}</b><small>{p.category}</small><span>{p.published?'Published':'Draft'}</span><div className="project-row-actions"><button type="button" onClick={()=>setPreviewProject(p)}>Preview</button><button type="button" onClick={()=>editProject(p)}>Edit</button><button type="button" onClick={()=>duplicateProject(p)}>Duplicate</button><button type="button" className="danger" onClick={()=>deleteProject(p.id)}>Delete</button></div></div>)}</div></section>
-    {previewProject&&<div className="preview-overlay" role="presentation" onClick={()=>setPreviewProject(null)}><section className="preview-dialog" role="dialog" aria-modal="true" aria-label="Project preview" onClick={event=>event.stopPropagation()}><button type="button" onClick={()=>setPreviewProject(null)}>Close preview</button>{previewProject.imageUrl&&<img src={previewProject.imageUrl} alt={previewProject.title}/>}<span>{previewProject.category}</span><h2>{previewProject.title}</h2><p>{previewProject.fullDescription||previewProject.description}</p><div className="tech">{previewProject.technologies?.map(tag=><span key={tag}>{tag}</span>)}</div><div className="project-actions">{previewProject.liveUrl&&<a href={previewProject.liveUrl} target="_blank" rel="noopener noreferrer">Live website</a>}{previewProject.githubUrl&&<a href={previewProject.githubUrl} target="_blank" rel="noopener noreferrer">GitHub repository</a>}</div></section></div>}
-    {managerDefinitions.map(definition=><ContentManager key={definition.resource} definition={definition}/>)}
-    <ResumeManagement/>
-    <MediaLibrary/>
-    <WebsiteSettings/>
-    <section id="messages-admin" className="admin-section"><h2>Contact Messages</h2>
+    {previewProject&&<div className="preview-overlay" role="presentation" onClick={()=>setPreviewProject(null)}><section className="preview-dialog" role="dialog" aria-modal="true" aria-label="Project preview" onClick={event=>event.stopPropagation()}><button type="button" onClick={()=>setPreviewProject(null)}>Close preview</button>{previewProject.imageUrl&&<img src={previewProject.imageUrl} alt={previewProject.title}/>}<span>{previewProject.category}</span><h2>{previewProject.title}</h2><p>{previewProject.fullDescription||previewProject.description}</p><div className="tech">{previewProject.technologies?.map(tag=><span key={tag}>{tag}</span>)}</div><div className="project-actions">{previewProject.liveUrl&&<a href={previewProject.liveUrl} target="_blank" rel="noopener noreferrer">Live website</a>}{previewProject.githubUrl&&<a href={previewProject.githubUrl} target="_blank" rel="noopener noreferrer">GitHub repository</a>}</div></section></div>}</>}
+    {managerDefinitions.filter(definition=>definition.resource===activeSection).map(definition=><ContentManager key={definition.resource} definition={definition}/>)}
+    {activeSection==='resume'&&<ResumeManagement/>}
+    {activeSection==='media'&&<MediaLibrary/>}
+    {activeSection==='settings'&&<WebsiteSettings/>}
+    {activeSection==='messages'&&<section className="admin-section"><h2>Contact Messages</h2>
       <div className="message-filters"><input value={messageSearch} onChange={event=>setMessageSearch(event.target.value)} placeholder="Search messages..."/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)}><option value="all">All messages</option><option value="unread">Unread</option><option value="read">Read</option></select></div>
       {filteredMessages.length?<div className="messages">{filteredMessages.map(m=><article key={m.id}><b>{m.fullName}</b><span>{m.email}</span><h3>{m.subject}</h3><p>{m.message}</p><small>{new Date(m.createdAt).toLocaleString()}</small><div className="message-actions"><button type="button" onClick={()=>setMessageRead(m)}>{m.isRead?'Mark unread':'Mark read'}</button><button type="button" className="danger" onClick={()=>deleteMessage(m)}>Delete</button></div></article>)}</div>:<Empty text="No messages match this view."/>}
-    </section>
-    <section id="security-settings" className="admin-section"><h2>Security Settings</h2><p>Change your admin email or password. Confirm changes with your current password.</p><form className="password-change-form" onSubmit={updateAccount}>
+    </section>}
+    {activeSection==='security'&&<section className="admin-section"><h2>Security Settings</h2><p>Change your admin email or password. Confirm changes with your current password.</p><form className="password-change-form" onSubmit={updateAccount}>
       {accountError && <div className="error">{accountError}</div>}
       {accountSuccess && <div className="success">{accountSuccess}</div>}
       <input type="email" required value={accountForm.email} onChange={e=>setAccountForm({...accountForm,email:e.target.value})} placeholder="Admin email" autoComplete="email"/>
@@ -820,7 +839,7 @@ function AdminPanel({user,onAccountUpdated}) {
       <input type="password" minLength="8" maxLength="128" value={accountForm.newPassword} onChange={e=>setAccountForm({...accountForm,newPassword:e.target.value})} placeholder="New password (optional)" autoComplete="new-password"/>
       <input type="password" maxLength="128" value={accountForm.confirmPassword} onChange={e=>setAccountForm({...accountForm,confirmPassword:e.target.value})} placeholder="Confirm new password" autoComplete="new-password"/>
       <button className="primary" type="submit">Save Account Settings</button>
-    </form></section>
+    </form></section>}
   </main>
 }
 
