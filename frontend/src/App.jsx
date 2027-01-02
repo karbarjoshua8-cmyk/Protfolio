@@ -248,6 +248,7 @@ function Empty({text}) { return <div className="empty">{text}</div> }
 
 function Admin() {
   const [user, setUser] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -356,8 +357,13 @@ function Admin() {
     <button className="primary" type="submit">Create Admin Account</button>
   </form>}</div>
 
-  return <div className="admin"><aside><Link to="/" className="brand"><span>JK</span><b>Portfolio Admin</b></Link>
-    <nav><b>Manage</b><a href="#overview">Overview</a><a href="#profile">Profile</a><a href="#projects-admin">Projects</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#experience">Experience</a><a href="#services">Services</a><a href="#socials">Socials</a><a href="#messages-admin">Messages</a><a href="#media">Media</a><a href="#resume">Resume</a><a href="#settings">Website settings</a><a href="#security-settings">Security</a></nav><button onClick={logout}>Logout</button></aside>
+  return <div className="admin">
+    <button className="admin-menu-toggle" type="button" aria-expanded={sidebarOpen} aria-controls="admin-sidebar" onClick={()=>setSidebarOpen(!sidebarOpen)}>
+      {sidebarOpen?<X size={20}/>:<Menu size={20}/>}<span>{sidebarOpen?'Close menu':'Menu'}</span>
+    </button>
+    {sidebarOpen&&<button className="admin-sidebar-backdrop" type="button" aria-label="Close admin menu" onClick={()=>setSidebarOpen(false)}/>}
+    <aside id="admin-sidebar" className={sidebarOpen?'admin-sidebar open':'admin-sidebar'}><Link to="/" className="brand" onClick={()=>setSidebarOpen(false)}><span>JK</span><b>Portfolio Admin</b></Link>
+      <nav><b>Manage</b><a href="#overview" onClick={()=>setSidebarOpen(false)}>Overview</a><a href="#profile" onClick={()=>setSidebarOpen(false)}>Profile</a><a href="#projects-admin" onClick={()=>setSidebarOpen(false)}>Projects</a><a href="#skills" onClick={()=>setSidebarOpen(false)}>Skills</a><a href="#education" onClick={()=>setSidebarOpen(false)}>Education</a><a href="#experience" onClick={()=>setSidebarOpen(false)}>Experience</a><a href="#services" onClick={()=>setSidebarOpen(false)}>Services</a><a href="#socials" onClick={()=>setSidebarOpen(false)}>Socials</a><a href="#messages-admin" onClick={()=>setSidebarOpen(false)}>Messages</a><a href="#media" onClick={()=>setSidebarOpen(false)}>Media</a><a href="#resume" onClick={()=>setSidebarOpen(false)}>Resume</a><a href="#settings" onClick={()=>setSidebarOpen(false)}>Website settings</a><a href="#security-settings" onClick={()=>setSidebarOpen(false)}>Security</a></nav><button onClick={logout}>Logout</button></aside>
     <AdminPanel user={user} onAccountUpdated={setUser}/>
   </div>
 }
