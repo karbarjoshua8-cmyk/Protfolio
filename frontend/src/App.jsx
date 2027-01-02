@@ -226,7 +226,7 @@ function Admin() {
   }, [])
 
   const login = async (e) => {
-    e.preventDefault(); setError('')
+    e.preventDefault(); setError(''); setSetupError('')
     let loginError
     try { await api.post('/api/auth/login',{email,password}); const r=await api.get('/api/auth/me'); setUser(r.data) }
     catch (err) {
