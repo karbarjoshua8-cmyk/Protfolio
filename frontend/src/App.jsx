@@ -314,18 +314,18 @@ function Admin() {
 
   return <div className="admin"><aside><Link to="/" className="brand"><span>JK</span><b>Portfolio Admin</b></Link>
     <nav><b>Overview</b><a href="#profile">Profile</a><a href="#projects-admin">Projects</a><a href="#skills-admin">Skills</a><a href="#messages-admin">Messages</a></nav><button onClick={logout}>Logout</button></aside>
-    <AdminPanel/>
+    <AdminPanel user={user} onAccountUpdated={setUser}/>
   </div>
 }
 
-function AdminPanel() {
+function AdminPanel({user,onAccountUpdated}) {
   const [stats,setStats]=useState({})
   const [profile,setProfile]=useState({})
   const [projects,setProjects]=useState([])
   const [messages,setMessages]=useState([])
-  const [passwordForm,setPasswordForm]=useState({currentPassword:'',newPassword:'',confirmPassword:''})
-  const [passwordError,setPasswordError]=useState('')
-  const [passwordSuccess,setPasswordSuccess]=useState('')
+  const [accountForm,setAccountForm]=useState({email:user.email||'',currentPassword:'',newPassword:'',confirmPassword:''})
+  const [accountError,setAccountError]=useState('')
+  const [accountSuccess,setAccountSuccess]=useState('')
   const [newProject,setNewProject]=useState({title:'',description:'',category:'Web App',technologies:'',liveUrl:'',githubUrl:'',status:'COMPLETED',published:true,featured:false})
   const [photoFile,setPhotoFile]=useState(null)
   const [cvFile,setCvFile]=useState(null)
@@ -340,23 +340,32 @@ function AdminPanel() {
   const removeCv = async () => {await api.delete('/api/admin/profile/cv');setProfile({...profile,cvUrl:null})}
   const createProject = async (e) => {e.preventDefault();const fd=new FormData();Object.entries({...newProject,technologies:newProject.technologies.split(',').map(x=>x.trim()).filter(Boolean)}).forEach(([k,v])=>fd.append(k,typeof v==='boolean'?String(v):v));if(projectFile)fd.append('image',projectFile);await api.post('/api/admin/projects',fd);setNewProject({title:'',description:'',category:'Web App',technologies:'',liveUrl:'',githubUrl:'',status:'COMPLETED',published:true,featured:false});setProjectFile(null);load()}
   const deleteProject = async (id) => {if(confirm('Delete this project?')){await api.delete(`/api/admin/projects/${id}`);load()}}
-  const changePassword = async (e) => {
+  const updateAccount = async (e) => {
     e.preventDefault()
-    setPasswordError('')
-    setPasswordSuccess('')
-    if(passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordError('New password and confirmation do not match')
+    setAccountError('')
+    setAccountSuccess('')
+    if(accountForm.newPassword !== accountForm.confirmPassword) {
+      setAccountError('New password and confirmation do not match')
+      return
+    }
+    const email = accountForm.email.trim().toLowerCase()
+    const changes = {}
+    if(email !== user.email.toLowerCase()) changes.email = email
+    if(accountForm.newPassword) changes.newPassword = accountForm.newPassword
+    if(!Object.keys(changes).length) {
+      setAccountError('Enter a different email or a new password')
       return
     }
     try {
-      const response = await api.post('/api/admin/change-password', {
-        currentPassword: passwordForm.currentPassword,
-        newPassword: passwordForm.newPassword,
+      const response = await api.put('/api/admin/account', {
+        currentPassword: accountForm.currentPassword,
+        ...changes,
       })
-      setPasswordSuccess(response.data.message)
-      setPasswordForm({currentPassword:'',newPassword:'',confirmPassword:''})
+      onAccountUpdated(response.data)
+      setAccountSuccess('Account settings updated successfully')
+      setAccountForm({email:response.data.email,currentPassword:'',newPassword:'',confirmPassword:''})
     } catch(error) {
-      setPasswordError(error.response?.data?.message || 'Unable to change password')
+      setAccountError(error.response?.data?.message || 'Unable to update account settings')
     }
   }
   return <main className="admin-main">
@@ -374,13 +383,14 @@ function AdminPanel() {
       <button className="primary">Add Project</button>
     </form><div className="project-table">{projects.map(p=><div key={p.id}><span>{p.imageUrl?<img src={p.imageUrl} alt=""/>:<Code2/>}</span><b>{p.title}</b><small>{p.category}</small><span>{p.published?'Published':'Draft'}</span><button className="danger" onClick={()=>deleteProject(p.id)}>Delete</button></div>)}</div></section>
     <section id="messages-admin" className="admin-section"><h2>Contact Messages</h2>{messages.length?<div className="messages">{messages.map(m=><article key={m.id}><b>{m.fullName}</b><span>{m.email}</span><h3>{m.subject}</h3><p>{m.message}</p></article>)}</div>:<Empty text="No messages yet."/>}</section>
-    <section className="admin-section"><h2>Change Password</h2><form className="password-change-form" onSubmit={changePassword}>
-      {passwordError && <div className="error">{passwordError}</div>}
-      {passwordSuccess && <div className="success">{passwordSuccess}</div>}
-      <input type="password" required minLength="8" value={passwordForm.currentPassword} onChange={e=>setPasswordForm({...passwordForm,currentPassword:e.target.value})} placeholder="Current password"/>
-      <input type="password" required minLength="8" value={passwordForm.newPassword} onChange={e=>setPasswordForm({...passwordForm,newPassword:e.target.value})} placeholder="New password"/>
-      <input type="password" required minLength="8" value={passwordForm.confirmPassword} onChange={e=>setPasswordForm({...passwordForm,confirmPassword:e.target.value})} placeholder="Confirm new password"/>
-      <button className="primary" type="submit">Change Password</button>
+    <section className="admin-section"><h2>Account Settings</h2><p>Change your admin email or password. Confirm changes with your current password.</p><form className="password-change-form" onSubmit={updateAccount}>
+      {accountError && <div className="error">{accountError}</div>}
+      {accountSuccess && <div className="success">{accountSuccess}</div>}
+      <input type="email" required value={accountForm.email} onChange={e=>setAccountForm({...accountForm,email:e.target.value})} placeholder="Admin email" autoComplete="email"/>
+      <input type="password" required minLength="8" value={accountForm.currentPassword} onChange={e=>setAccountForm({...accountForm,currentPassword:e.target.value})} placeholder="Current password" autoComplete="current-password"/>
+      <input type="password" minLength="8" maxLength="128" value={accountForm.newPassword} onChange={e=>setAccountForm({...accountForm,newPassword:e.target.value})} placeholder="New password (optional)" autoComplete="new-password"/>
+      <input type="password" maxLength="128" value={accountForm.confirmPassword} onChange={e=>setAccountForm({...accountForm,confirmPassword:e.target.value})} placeholder="Confirm new password" autoComplete="new-password"/>
+      <button className="primary" type="submit">Save Account Settings</button>
     </form></section>
   </main>
 }

@@ -26,7 +26,7 @@ Open `http://localhost:5173`. The API runs at `http://localhost:5000`; health: `
 
 ## Initial administrator
 
-Open `/admin` and choose **Set up admin account** to create the first administrator and choose its password. This one-time setup is available only while no administrator exists. Alternatively, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run `npm run setup:admin` from the backend. The password must contain at least 8 characters.
+Open `/admin` and choose **Set up admin account** to create the first administrator and choose its password. This one-time setup is available only while no administrator exists. After signing in, use **Account Settings** in the admin dashboard to change the admin email or password; the current password is required. Alternatively, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run `npm run setup:admin` from the backend. The password must contain at least 8 characters.
 
 ## Render backend deployment
 

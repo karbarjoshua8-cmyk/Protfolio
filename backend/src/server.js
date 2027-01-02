@@ -107,6 +107,36 @@ app.post('/api/admin/change-password', authRequired, async (req,res,next) => {
     res.json({ message:'Password changed successfully' })
   } catch(error) { next(error) }
 })
+app.put('/api/admin/account', authRequired, async (req,res,next) => {
+  try {
+    const { currentPassword, email, newPassword } = z.object({
+      currentPassword: z.string().min(8),
+      email: z.string().email().optional(),
+      newPassword: z.string().min(8).max(128).optional(),
+    }).parse(req.body)
+    if (!email && !newPassword) return res.status(400).json({ message:'Provide a new email or password' })
+
+    const admin = await prisma.adminUser.findUnique({ where:{ id:req.admin.sub } })
+    if (!admin || !(await bcrypt.compare(currentPassword, admin.password))) return res.status(401).json({ message:'Current password is incorrect' })
+
+    const data = {}
+    if (email && email.toLowerCase() !== admin.email) data.email = email.toLowerCase()
+    if (newPassword) {
+      if (await bcrypt.compare(newPassword, admin.password)) return res.status(400).json({ message:'New password must be different from the current password' })
+      data.password = await bcrypt.hash(newPassword, 12)
+    }
+    if (!Object.keys(data).length) return res.status(400).json({ message:'No account settings changed' })
+
+    const updatedAdmin = await prisma.adminUser.update({
+      where:{ id:admin.id },
+      data,
+      select:{ id:true,email:true,name:true },
+    })
+    const token = jwt.sign({ sub:updatedAdmin.id, email:updatedAdmin.email }, process.env.JWT_SECRET, { expiresIn:'8h' })
+    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:process.env.NODE_ENV==='production'?'none':'lax', maxAge:8*60*60*1000 })
+    res.json(updatedAdmin)
+  } catch(error) { next(error) }
+})
 app.get('/api/profile', async (req,res) => res.json(publicProfile(await prisma.profile.findFirst())))
 app.get('/api/profile/photo', async (req,res) => {
   const profile=await prisma.profile.findFirst()
