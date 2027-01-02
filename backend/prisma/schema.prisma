@@ -23,93 +23,134 @@ model AdminUser {
 }
 
 model Profile {
-  id          String   @id @default(cuid())
-  name        String   @default("Joshua Karbar")
-  title       String   @default("Web Developer & Digital Creator")
-  email       String?
-  location    String?
-  bio         String   @default("I build modern, responsive and innovative web solutions.")
-  careerGoals String?
-  photoBytes  Bytes?
-  photoMime   String?
-  cvBytes     Bytes?
-  cvMime      String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                String   @id @default(cuid())
+  name              String   @default("Joshua Karbar")
+  title             String   @default("Web Developer & Digital Creator")
+  email             String?
+  phone             String?
+  location          String?
+  bio               String   @default("I build modern, responsive and innovative web solutions.")
+  careerGoals       String?
+  experienceSummary String?
+  photoUrl          String?
+  photoPublicId     String?
+  photoBytes        Bytes?
+  photoMime         String?
+  cvUrl             String?
+  cvPublicId        String?
+  cvBytes           Bytes?
+  cvMime            String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
 
 model Project {
-  id          String        @id @default(cuid())
-  title       String
-  description String
-  category    String
-  technologies Json         @default("[]")
-  liveUrl     String?
-  githubUrl   String?
-  status      ProjectStatus @default(COMPLETED)
-  featured    Boolean       @default(false)
-  published   Boolean       @default(true)
-  imageBytes  Bytes?
-  imageMime   String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id              String         @id @default(cuid())
+  slug            String?        @unique
+  title           String
+  description     String
+  fullDescription String?
+  category        String
+  technologies    Json           @default("[]")
+  liveUrl         String?
+  githubUrl       String?
+  completionDate  String?
+  status          ProjectStatus  @default(COMPLETED)
+  featured        Boolean        @default(false)
+  published       Boolean        @default(true)
+  imageUrl        String?
+  imagePublicId   String?
+  imageBytes      Bytes?
+  imageMime       String?
+  images          ProjectImage[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   @@index([published, featured])
   @@index([category])
 }
 
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  url       String
+  publicId  String?
+  altText   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+}
+
 model Skill {
-  id          String   @id @default(cuid())
-  name        String
-  category    String   @default("Technical")
-  proficiency Int      @default(80)
-  displayOrder Int     @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(cuid())
+  name         String
+  category     String   @default("Technical")
+  icon         String?
+  proficiency  Int      @default(80)
+  displayOrder Int      @default(0)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([displayOrder])
 }
 
 model Education {
-  id           String   @id @default(cuid())
-  institution  String
-  qualification String
-  startDate    String
-  endDate      String?
-  description  String?
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                  String   @id @default(cuid())
+  institution         String
+  qualification       String
+  fieldOfStudy        String?
+  startDate           String
+  endDate             String?
+  description         String?
+  certificateUrl      String?
+  certificatePublicId String?
+  isCurrent           Boolean  @default(false)
+  visible             Boolean  @default(true)
+  displayOrder        Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model Experience {
-  id           String   @id @default(cuid())
-  company      String
-  jobTitle     String
-  startDate    String
-  endDate      String?
-  description  String?
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id               String   @id @default(cuid())
+  company          String
+  jobTitle         String
+  employmentType   String?
+  location         String?
+  startDate        String
+  endDate          String?
+  description      String?
+  responsibilities String?
+  isCurrent        Boolean  @default(false)
+  visible          Boolean  @default(true)
+  displayOrder     Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Service {
-  id           String   @id @default(cuid())
-  title        String
-  description  String
-  icon         String?
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  icon          String?
+  imageUrl      String?
+  imagePublicId String?
+  published     Boolean  @default(true)
+  displayOrder  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model SocialLink {
-  id        String   @id @default(cuid())
-  platform  String
-  url       String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  platform     String
+  url          String
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@unique([platform])
 }
@@ -132,4 +173,31 @@ model SiteSetting {
   value     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Resume {
+  id        String   @id @default(cuid())
+  title     String   @default("Resume")
+  url       String?
+  publicId  String?
+  fileBytes Bytes?
+  fileMime  String?
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String
+  publicId  String?
+  fileName  String
+  mimeType  String
+  size      Int
+  fileBytes Bytes?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

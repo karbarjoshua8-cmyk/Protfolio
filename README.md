@@ -28,6 +28,10 @@ Open `http://localhost:5173`. The API runs at `http://localhost:5000`; health: `
 
 Open `/admin` and choose **Set up admin account** to create the first administrator and choose its password. This one-time setup is available only while no administrator exists. After signing in, use **Account Settings** in the admin dashboard to change the admin email or password; the current password is required. Alternatively, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run `npm run setup:admin` from the backend. The password must contain at least 8 characters.
 
+## Portfolio management
+
+The admin dashboard manages the profile, projects and project galleries, skills, education, experience, services, social links, contact messages, resumes, media, and public website/SEO settings. Project drafts and visibility settings keep unpublished content off the public site. Uploads use PostgreSQL storage by default; configure `CLOUDINARY_URL` in the backend environment to store new uploads in Cloudinary instead.
+
 ## Render backend deployment
 
 1. Push this repository to GitHub.
@@ -44,6 +48,7 @@ Render environment values:
 - `DATABASE_URL`: Render PostgreSQL connection URL
 - `JWT_SECRET`: long random value
 - `FRONTEND_URL`: exact Vercel origin, for example `https://your-project.vercel.app`
+- `CLOUDINARY_URL`: optional Cloudinary connection string for hosted media; without it, uploads continue to use PostgreSQL byte storage.
 - `NODE_ENV=production`
 
 ## Vercel frontend deployment

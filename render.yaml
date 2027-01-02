@@ -13,3 +13,5 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         value: https://protfolio-phi-self.vercel.app
+      - key: CLOUDINARY_URL
+        sync: false
