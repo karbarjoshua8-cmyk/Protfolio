@@ -17,7 +17,8 @@ const cvUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1
 
 app.set('trust proxy', 1)
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
-app.use(cors({ origin: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',') : ['http://localhost:5173'], credentials: true }))
+const frontendOrigins = process.env.FRONTEND_URL?.split(',').map(origin => origin.trim().replace(/\/+$/, '')).filter(Boolean)
+app.use(cors({ origin: frontendOrigins?.length ? frontendOrigins : ['http://localhost:5173'], credentials: true }))
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 150, standardHeaders: 'draft-7', legacyHeaders: false }))

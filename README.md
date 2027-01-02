@@ -26,7 +26,7 @@ Open `http://localhost:5173`. The API runs at `http://localhost:5000`; health: `
 
 ## Initial administrator
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run setup:admin` from the backend. The password must contain at least 8 characters. Login at `/admin`. There is no public registration page.
+Open `/admin` and choose **Set up admin account** to create the first administrator and choose its password. This one-time setup is available only while no administrator exists. Alternatively, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run `npm run setup:admin` from the backend. The password must contain at least 8 characters.
 
 ## Render backend deployment
 
@@ -34,10 +34,10 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run setu
 2. In Render, select **New > Blueprint** and choose the repository.
 3. Render reads `render.yaml`.
 4. Create a Render PostgreSQL database and set `DATABASE_URL` to its internal or external connection URL.
-5. Set `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+5. Set `JWT_SECRET` and `FRONTEND_URL`. `FRONTEND_URL` must be the exact deployed frontend origin (for example, `https://your-project.vercel.app`); comma-separated origins are supported.
 6. Deploy. Render runs `npm run build` and `npm run migrate`.
-7. Open the Render Shell and run `npm run setup:admin` once.
-8. Verify `https://YOUR-SERVICE.onrender.com/api/health`.
+7. Open the deployed site's `/admin` page and use **Set up admin account** to choose the first admin password. If preferred, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` and run `npm run setup:admin` in the Render Shell instead.
+8. Verify `https://YOUR-SERVICE.onrender.com/api/health`. If the health endpoint works but browser API requests fail, confirm Render's `FRONTEND_URL` matches the deployed site.
 
 Render environment values:
 

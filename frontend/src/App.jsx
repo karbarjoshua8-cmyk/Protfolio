@@ -5,15 +5,13 @@ import axios from 'axios'
 import './App.css'
 
 const productionApiUrl = 'https://protfolio-qbjk.onrender.com'
-const configuredApiUrl = import.meta.env.VITE_API_URL && !import.meta.env.VITE_API_URL.includes('localhost')
-  ? import.meta.env.VITE_API_URL
-  : productionApiUrl
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const isLocalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+const apiBaseUrl = configuredApiUrl && !configuredApiUrl.includes('localhost')
+  ? configuredApiUrl.replace(/\/+$/, '')
+  : isLocalHost ? 'http://localhost:5000' : productionApiUrl
 const api = axios.create({
-  baseURL: configuredApiUrl || (
-    typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
-      ? productionApiUrl
-      : 'http://localhost:5000'
-  ),
+  baseURL: apiBaseUrl,
   withCredentials: true,
   timeout: 60000,
 })
@@ -211,43 +209,79 @@ function Admin() {
   const [showPassword, setShowPassword] = useState(false)
   const [setupRequired,setSetupRequired]=useState(false)
   const [setupLoaded,setSetupLoaded]=useState(false)
+  const [showSetup,setShowSetup]=useState(false)
   const [setupEmail,setSetupEmail]=useState('')
   const [setupPassword,setSetupPassword]=useState('')
   const [error, setError] = useState('')
+  const [setupError,setSetupError]=useState('')
   const navigate = useNavigate()
   useEffect(() => {
     api.get('/api/auth/me').then(r => setUser(r.data)).catch(() => {})
-    api.get('/api/auth/setup-status').then(r => setSetupRequired(r.data.setupRequired)).catch(() => setSetupRequired(false)).finally(() => setSetupLoaded(true))
+    api.get('/api/auth/setup-status')
+      .then(r => setSetupRequired(r.data.setupRequired))
+      .catch(err => setSetupError(err.code === 'ERR_NETWORK'
+        ? `Cannot reach the API at ${api.defaults.baseURL}. Check the Render deployment and FRONTEND_URL CORS setting.`
+        : err.response?.data?.message || 'Unable to check administrator setup'))
+      .finally(() => setSetupLoaded(true))
   }, [])
 
   const login = async (e) => {
     e.preventDefault(); setError('')
+    let loginError
     try { await api.post('/api/auth/login',{email,password}); const r=await api.get('/api/auth/me'); setUser(r.data) }
     catch (err) {
+      loginError = err
       if (err.code === 'ECONNABORTED' || err.code === 'ERR_NETWORK') {
         try {
           await api.post('/api/auth/login',{email,password},{timeout:90000})
           const r=await api.get('/api/auth/me',{timeout:30000})
           setUser(r.data)
           return
-        } catch {}
+        } catch (retryError) {
+          loginError = retryError
+        }
       }
-      if (err.response?.data?.message) setError(err.response.data.message)
-      else if (err.code === 'ERR_NETWORK') setError('Cannot reach the API. Check VITE_API_URL and Render deployment.')
+      if (loginError.response?.data?.message) setError(loginError.response.data.message)
+      else if (loginError.code === 'ERR_NETWORK') setError(`Cannot reach the API at ${api.defaults.baseURL}. Check VITE_API_URL, the Render deployment, and its FRONTEND_URL CORS setting.`)
       else setError('Login failed')
     }
   }
   const logout = async () => { await api.post('/api/auth/logout'); setUser(null); navigate('/admin') }
   const setupAdmin = async (e) => {
     e.preventDefault()
-    setError('')
+    setSetupError('')
     try {
       await api.post('/api/auth/setup',{email:setupEmail,password:setupPassword})
       const r=await api.get('/api/auth/me')
       setUser(r.data)
       setSetupRequired(false)
+      setShowSetup(false)
     } catch(error) {
-      setError(error.response?.data?.message || 'Unable to create administrator')
+      setSetupError(error.response?.data?.message || (error.code === 'ERR_NETWORK'
+        ? `Cannot reach the API at ${api.defaults.baseURL}. Check the Render deployment and FRONTEND_URL CORS setting.`
+        : 'Unable to create administrator'))
+    }
+  }
+  const toggleSetup = async () => {
+    setSetupError('')
+    if (showSetup && setupRequired) {
+      setShowSetup(false)
+      return
+    }
+    try {
+      const { data } = await api.get('/api/auth/setup-status')
+      setSetupLoaded(true)
+      setSetupRequired(data.setupRequired)
+      if (data.setupRequired) {
+        setShowSetup(true)
+      } else {
+        setShowSetup(false)
+        setSetupError('An administrator account is already set up. Please sign in.')
+      }
+    } catch (err) {
+      setSetupError(err.code === 'ERR_NETWORK'
+        ? `Cannot reach the API at ${api.defaults.baseURL}. Check the Render deployment and FRONTEND_URL CORS setting.`
+        : err.response?.data?.message || 'Unable to check administrator setup')
     }
   }
   if (!user) return <div className="login-page"><form className="login-card" onSubmit={login}>
@@ -261,14 +295,18 @@ function Admin() {
       <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
     </div>
     <button className="primary" type="submit">Login</button>
+    <button className="secondary setup-toggle" type="button" onClick={toggleSetup}>
+      {showSetup ? 'Cancel admin setup' : 'Set up admin account'}
+    </button>
+    {setupError && !showSetup && <div className="error">{setupError}</div>}
   </form>
-  {setupLoaded && setupRequired && <form className="login-card first-admin-card" onSubmit={setupAdmin}>
+  {setupLoaded && showSetup && setupRequired && <form className="login-card first-admin-card" onSubmit={setupAdmin}>
     <h2>Create Administrator</h2>
-    <p>First-time setup — no administrator exists yet</p>
-    {error && <div className="error">{error}</div>}
+    <p>First-time setup — create your administrator account and password</p>
+    {setupError && <div className="error">{setupError}</div>}
     <input type="email" value={setupEmail} onChange={e=>setSetupEmail(e.target.value)} required placeholder="Administrator email" />
     <div className="password-field">
-      <input type={showPassword ? 'text' : 'password'} value={setupPassword} onChange={e=>setSetupPassword(e.target.value)} required minLength="8" placeholder="Create admin password" />
+      <input type={showPassword ? 'text' : 'password'} value={setupPassword} onChange={e=>setSetupPassword(e.target.value)} required minLength="8" maxLength="128" autoComplete="new-password" placeholder="Create admin password" />
       <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
     </div>
     <button className="primary" type="submit">Create Admin Account</button>
