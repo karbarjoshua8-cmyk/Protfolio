@@ -34,7 +34,7 @@ Open `/admin` and choose **Set up admin account** to create the first administra
 2. In Render, select **New > Blueprint** and choose the repository.
 3. Render reads `render.yaml`.
 4. Create a Render PostgreSQL database and set `DATABASE_URL` to its internal or external connection URL.
-5. Set `JWT_SECRET` and `FRONTEND_URL`. `FRONTEND_URL` must be the exact deployed frontend origin (for example, `https://your-project.vercel.app`); comma-separated origins are supported.
+5. Set `JWT_SECRET`. The Blueprint sets `FRONTEND_URL` to `https://protfolio-phi-self.vercel.app`; update it in `render.yaml` if the frontend uses a different domain. Comma-separated origins are supported.
 6. Deploy. Render runs `npm run build` and `npm run migrate`.
 7. Open the deployed site's `/admin` page and use **Set up admin account** to choose the first admin password. If preferred, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` and run `npm run setup:admin` in the Render Shell instead.
 8. Verify `https://YOUR-SERVICE.onrender.com/api/health`. If the health endpoint works but browser API requests fail, confirm Render's `FRONTEND_URL` matches the deployed site.
