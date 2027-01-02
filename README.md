@@ -53,8 +53,7 @@ Render environment values:
 3. Framework preset: **Vite**.
 4. Build command: `npm run build`.
 5. Output directory: `dist`.
-6. Add `VITE_API_URL=https://YOUR-SERVICE.onrender.com`.
-7. Deploy.
+6. Deploy. Vercel proxies `/api/*` to Render so the admin session cookie stays first-party.
 
 `frontend/vercel.json` rewrites routes for the `/admin` React page.
 

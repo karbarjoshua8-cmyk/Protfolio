@@ -77,7 +77,7 @@ app.post('/api/auth/setup', async (req,res,next) => {
       data: { email: email.toLowerCase(), password: await bcrypt.hash(password, 12), name:'Administrator' },
     })
     const token = jwt.sign({ sub:admin.id, email:admin.email }, process.env.JWT_SECRET, { expiresIn:'8h' })
-    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:process.env.NODE_ENV==='production'?'none':'lax', maxAge:8*60*60*1000 })
+    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:'lax', maxAge:8*60*60*1000 })
     res.status(201).json({ id:admin.id,email:admin.email,name:admin.name })
   } catch(error) { next(error) }
 })
@@ -88,7 +88,7 @@ app.post('/api/auth/login', async (req,res,next) => {
     const admin = await prisma.adminUser.findUnique({ where:{ email:email.toLowerCase() } })
     if (!admin || !(await bcrypt.compare(password, admin.password))) return res.status(401).json({ message:'Invalid email or password' })
     const token = jwt.sign({ sub:admin.id, email:admin.email }, process.env.JWT_SECRET, { expiresIn:'8h' })
-    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:process.env.NODE_ENV==='production'?'none':'lax', maxAge:8*60*60*1000 })
+    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:'lax', maxAge:8*60*60*1000 })
     res.json({ id:admin.id, email:admin.email, name:admin.name })
   } catch (error) { next(error) }
 })
@@ -137,7 +137,7 @@ app.put('/api/admin/account', authRequired, async (req,res,next) => {
       select:{ id:true,email:true,name:true },
     })
     const token = jwt.sign({ sub:updatedAdmin.id, email:updatedAdmin.email }, process.env.JWT_SECRET, { expiresIn:'8h' })
-    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:process.env.NODE_ENV==='production'?'none':'lax', maxAge:8*60*60*1000 })
+    res.cookie('portfolio_token', token, { httpOnly:true, secure:process.env.NODE_ENV==='production', sameSite:'lax', maxAge:8*60*60*1000 })
     res.json(updatedAdmin)
   } catch(error) { next(error) }
 })

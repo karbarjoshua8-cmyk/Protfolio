@@ -4,12 +4,13 @@ import { ArrowRight, Download, Mail, Moon, Sun, Menu, X, ExternalLink, Code2, Ma
 import axios from 'axios'
 import './App.css'
 
-const productionApiUrl = 'https://protfolio-qbjk.onrender.com'
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
 const isLocalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
-const apiBaseUrl = configuredApiUrl && !configuredApiUrl.includes('localhost')
-  ? configuredApiUrl.replace(/\/+$/, '')
-  : isLocalHost ? 'http://localhost:5000' : productionApiUrl
+const apiBaseUrl = isLocalHost
+  ? configuredApiUrl && !configuredApiUrl.includes('localhost')
+    ? configuredApiUrl.replace(/\/+$/, '')
+    : 'http://localhost:5000'
+  : ''
 const api = axios.create({
   baseURL: apiBaseUrl,
   withCredentials: true,
